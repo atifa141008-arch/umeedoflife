@@ -50,6 +50,12 @@ export default function ManagementLoginPage() {
         return;
       }
 
+      const { data: payments } = await supabase.rpc("uol_payment", { op: "access" });
+      if (payments?.reviewer) {
+        router.replace("/management/payments");
+        return;
+      }
+
       // Check the employee profile
       const { data: profile, error: profileError } = await supabase
         .from("employee_profiles")
