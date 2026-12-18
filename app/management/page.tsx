@@ -15,6 +15,9 @@ export default async function ManagementPage() {
     redirect("/management/login");
   }
 
+  const { data: payments } = await supabase.rpc("uol_payment", { op: "access" });
+  if (payments?.reviewer) redirect("/management/payments");
+
   // 2. Verify the employee profile
   const { data: employee, error: employeeError } = await supabase
     .from("employee_profiles")

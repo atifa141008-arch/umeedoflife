@@ -15,6 +15,7 @@ const items = [
   { label: "Investors & Finance", href: "/management/workspace/investors", icon: "◉" },
   { label: "News & Updates", href: "/management/workspace/news", icon: "▧" },
   { label: "Audit Logs", href: "/management/workspace/audit-logs", icon: "≡" },
+  { label: "Marketplace payments", href: "/management/payments", icon: "◉" },
   { label: "Marketplace", href: "/management/marketplace", icon: "▣" },
 ];
 

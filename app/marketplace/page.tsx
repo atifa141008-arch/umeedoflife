@@ -359,11 +359,10 @@ export default function MarketplacePage() {
   );
 
   function addToCart(product: MarketplaceProduct) {
-    // This UI event is ready; persistent cart storage/API should be connected before checkout goes live.
     try {
       const current = JSON.parse(window.localStorage.getItem("umeed-marketplace-cart") || "[]") as Array<{ productId: string; quantity: number }>;
       const existing = current.find((item) => item.productId === product.id);
-      if (existing) existing.quantity += 1;
+      if (existing) existing.quantity = Math.min(existing.quantity + 1, product.stock_quantity ?? 50, 50);
       else current.push({ productId: product.id, quantity: 1 });
       window.localStorage.setItem("umeed-marketplace-cart", JSON.stringify(current));
       setCartCount(current.reduce((sum, item) => sum + item.quantity, 0));
@@ -421,10 +420,10 @@ export default function MarketplacePage() {
 
   function ProductRow({ title, eyebrow, items }: { title: string; eyebrow: string; items: MarketplaceProduct[] }) {
     return <section className="mx-auto max-w-[1500px] px-5 py-12 sm:px-8 lg:px-12">
-      <div className="mb-6 flex items-end justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#c76a53]">{eyebrow}</p><h2 className="mt-2 text-2xl font-black text-[#302b29] sm:text-3xl">{title}</h2></div><a href="#marketplace-products" className="shrink-0 text-sm font-bold text-[#bd5945] hover:underline">View all →</a></div>
+      <div className="mb-6 flex items-end justify-between gap-4"><div><p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#c76a53]">{eyebrow}</p><h2 className="mt-2 text-2xl font-black text-[#302b29] sm:text-3xl">{title}</h2></div><a href="/marketplace/shop" className="shrink-0 text-sm font-bold text-[#bd5945] hover:underline">View all →</a></div>
       {catalogueLoading ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-4">{[0,1,2,3].map((n) => <div key={n} className="overflow-hidden rounded-2xl border border-[#f0e3dc] bg-white"><div className="marketplace-shimmer aspect-[4/4.2]"/><div className="space-y-3 p-4"><div className="marketplace-shimmer h-3 w-2/3 rounded"/><div className="marketplace-shimmer h-4 w-full rounded"/><div className="marketplace-shimmer h-8 w-full rounded-xl"/></div></div>)}</div>
       : items.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">{items.map((product) => <ProductCard key={product.id} product={product}/>)}</div>
-      : <div className="rounded-2xl border border-dashed border-[#e9c9bb] bg-white px-5 py-8 text-center text-sm text-[#82736c]">{catalogueError ? "Product catalogue is not connected yet. Connect the marketplace catalogue API to show real products." : "No products in this section yet. Published products will appear here automatically."}</div>}
+      : <div className="rounded-2xl border border-dashed border-[#e9c9bb] bg-white px-5 py-8 text-center text-sm text-[#82736c]">{catalogueError ? "Unable to load the catalogue. Please refresh and try again." : "No products in this section yet. Published products will appear here automatically."}</div>}
     </section>;
   }
 
@@ -777,6 +776,7 @@ export default function MarketplacePage() {
         </div>
       </section>
 
+      <div id="marketplace-products" className="scroll-mt-24" />
       <ProductRow title="Featured Products" eyebrow="Picked for you" items={featuredProducts}/>
       <ProductRow title="New Arrivals" eyebrow="Just added" items={newArrivals}/>
       <ProductRow title="Best Sellers" eyebrow="Customer favourites" items={bestSellers}/>
@@ -792,7 +792,6 @@ export default function MarketplacePage() {
 
       {cartNotice && <div role="status" className="fixed bottom-5 right-5 z-50 rounded-2xl bg-[#302b29] px-5 py-3 text-sm font-bold text-white shadow-xl">{cartNotice}</div>}
       {/* PRODUCTS ANCHOR FOR NAVIGATION */}
-      <div id="marketplace-products" className="scroll-mt-24" />
 
       {/* MARKETPLACE BENEFITS */}
       <section
